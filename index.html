@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Handloop: ICF·ICHI Companion</title>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --primary-color: #007bff;
+            --primary-hover: #0056b3;
+            --text-color: #333;
+            --border-color: #e0e0e0;
+            --hl-high: #fffbe6;
+            --hl-high-border: #ffe58f;
+            --pill-bg: #e9ecef;
+            --pill-text: #495057;
+            --header-height: 60px;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        main { max-width: 1400px; margin: 0 auto; }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            padding: 20px;
+            border: 1px solid var(--border-color);
+        }
+        h2, h3 { margin-top: 0; }
+        .flex { display: flex; align-items: center; gap: 10px; }
+        .btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: background-color 0.2s;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn:hover { background-color: var(--primary-hover); }
+        .btn-secondary { background-color: #6c757d; }
+        .btn-secondary:hover { background-color: #5a6268; }
+        .btn-outline { background-color: transparent; border: 1px solid var(--primary-color); color: var(--primary-color); }
+        .btn-outline:hover { background-color: var(--primary-color); color: white; }
+        
+        .tile {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+        .tile:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.1);
+        }
+        
+        .form-group { margin-bottom: 15px; }
+        .form-group label { display: block; font-weight: 600; margin-bottom: 5px; font-size: 14px; }
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        textarea { resize: vertical; min-height: 80px; }
+        .table-wrap { max-height: 600px; overflow-y: auto; }
+        .table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        .table th, .table td {
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+            text-align: left;
+            vertical-align: top;
+        }
+        .table th { background-color: var(--bg-color); font-weight: 600; }
+        .table tr:nth-child(even) { background-color: #fdfdfd; }
+        .table tr.hl-high { background-color: var(--hl-high); border-left: 3px solid var(--hl-high-border); }
+        
+        .pill {
+            background-color: var(--pill-bg);
+            color: var(--pill-text);
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            display: inline-block;
+            margin: 2px;
+            font-weight: 500;
+        }
+        
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 10px;}
+        .summary-box { background-color: var(--bg-color); padding: 10px; border-radius: 6px; }
+        .summary-box .label { font-size: 12px; color: #666; }
+        .summary-box .value { font-size: 16px; font-weight: 700; }
+
+        dialog {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            padding: 25px;
+            width: 90%;
+            max-width: 900px;
+        }
+        dialog::backdrop { background-color: rgba(0,0,0,0.4); }
+        
+        .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 15px; margin-bottom: 20px; }
+        .kpi-box { text-align: center; background: var(--bg-color); padding: 15px; border-radius: 8px; }
+        .kpi-box .small { font-size: 13px; color: #555; margin-bottom: 5px; }
+        .kpi-box .value { font-size: 24px; font-weight: 700; color: var(--primary-color); }
+        .small { font-size: 0.85em; color: #666; }
+
+        @media (max-width: 900px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <div class="card">
+            <div class="flex" style="justify-content: space-between;">
+                <h2>Handloop: ICF·ICHI Companion</h2>
+                <div class="flex">
+                    <div class="form-group" style="margin-bottom:0">
+                        <select id="projectSelector" title="프로젝트 선택"></select>
+                    </div>
+                    <button class="btn btn-outline" onclick="S_API.newProject()">+ 새 프로젝트</button>
+                    <button class="btn btn-outline" onclick="S_API.exportJson()">JSON 내보내기</button>
+                    <label class="btn btn-outline">
+                        JSON 가져오기 <input type="file" id="fileImport" accept=".json" style="display:none;" onchange="S_API.importJson(event)">
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top:20px;">
+            <h3>Product / Service</h3>
+            <div id="menuGrid" class="grid-container">
+                <!-- Tiles will be dynamically generated -->
+            </div>
+        </div>
+        
+        <details style="margin-top:20px;">
+            <summary style="font-weight:bold; cursor:pointer; padding:10px; background:var(--card-bg); border-radius:8px; border:1px solid var(--border-color);">
+                지식 자산 분류 (Knowledge Asset Taxonomy)
+            </summary>
+            <div class="card" id="taxoTable" style="margin-top:10px;">
+                <!-- Taxonomy table will be rendered here -->
+            </div>
+        </details>
+
+
+        <div class="main-grid">
+            <div class="card" id="recordsCard">
+                <h3>기록 (Handloop) — 검색/편집</h3>
+                <div class="flex" style="margin-bottom:15px; gap:15px;">
+                    <input type="text" id="filterText" placeholder="텍스트로 검색..." style="flex-grow:1;">
+                    <select id="filterDate">
+                        <option value="all">전체 기간</option>
+                        <option value="month">이번 달</option>
+                        <option value="quarter">이번 분기</option>
+                        <option value="year">올해</option>
+                    </select>
+                </div>
+                <div class="table-wrap">
+                    <table class="table" id="recordsTable">
+                        <thead>
+                            <tr>
+                                <th>날짜</th>
+                                <th>텍스트</th>
+                                <th>ICF</th>
+                                <th>ICHI</th>
+                                <th>Q</th>
+                                <th>ESG/IFRS</th>
+                                <th>금액</th>
+                                <th>태그</th>
+                                <th>액션</th>
+                            </tr>
+                        </thead>
+                        <tbody><!-- Data will be populated here --></tbody>
+                    </table>
+                </div>
+                 <div style="margin-top:20px;">
+                    <h3>요약</h3>
+                    <div class="summary-grid">
+                        <div class="summary-box">
+                            <div class="label">ESG: Environmental</div>
+                            <div class="value" id="summaryEsgE">0</div>
+                        </div>
+                        <div class="summary-box">
+                            <div class="label">ESG: Social</div>
+                            <div class="value" id="summaryEsgS">0</div>
+                        </div>
+                        <div class="summary-box">
+                            <div class="label">ESG: Governance</div>
+                            <div class="value" id="summaryEsgG">0</div>
+                        </div>
+                        <div class="summary-box">
+                            <div class="label">IFRS: 총 수익</div>
+                            <div class="value" id="summaryIfrsRevenue">₩0</div>
+                        </div>
+                         <div class="summary-box">
+                            <div class="label">IFRS: 총 비용</div>
+                            <div class="value" id="summaryIfrsExpense">₩0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h3>빠른 입력</h3>
+                <form id="recordForm">
+                    <input type="hidden" id="recordId">
+                    <div class="form-group">
+                        <label for="text">텍스트</label>
+                        <textarea id="text" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="icf">ICF 코드 (쉼표 구분)</label>
+                        <input type="text" id="icf">
+                    </div>
+                    <div class="form-group">
+                        <label for="ichi">ICHI 코드 (쉼표 구분)</label>
+                        <input type="text" id="ichi">
+                    </div>
+                     <div class="flex" style="gap:15px">
+                        <div class="form-group" style="flex:1">
+                            <label for="qualifier">Qualifier (0-4)</label>
+                            <input type="number" id="qualifier" min="0" max="4" step="1">
+                        </div>
+                        <div class="form-group" style="flex:2">
+                            <label for="amount">금액 (원)</label>
+                            <input type="number" id="amount" placeholder="숫자만 입력">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="esg">ESG 태그 (E:/S:/G:)</label>
+                        <input type="text" id="esg">
+                    </div>
+                    <div class="form-group">
+                        <label for="ifrs">IFRS 태그 (revenue/expense 등)</label>
+                        <input type="text" id="ifrs">
+                    </div>
+                    <div class="flex" style="gap:15px">
+                        <div class="form-group" style="flex:1">
+                            <label for="date">날짜</label>
+                            <input type="date" id="date">
+                        </div>
+                        <div class="form-group" style="flex:2">
+                            <label for="tags">태그 (자유, 쉼표 구분)</label>
+                            <input type="text" id="tags">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn" style="width:100%;">기록 저장</button>
+                    <button type="button" class="btn btn-secondary" style="width:100%; margin-top:10px; display:none;" id="btnCancelEdit" onclick="UI_API.clearForm()">취소</button>
+                </form>
+
+                <hr style="margin: 25px 0;">
+
+                <h3>AI 동반자 (MyGPT)</h3>
+                <div class="form-group">
+                    <label for="gptUrl">MyGPT/웹훅 URL</label>
+                    <input type="text" id="gptUrl" placeholder="https://....workers.dev/">
+                    <div class="small">CORS가 허용된 API 엔드포인트가 필요합니다.</div>
+                </div>
+                <div class="form-group">
+                    <label for="gptQuery">질문</label>
+                    <textarea id="gptQuery" placeholder="예: 오늘 점심 식사 내용을 ICF/ICHI 코드로 분류해줘"></textarea>
+                </div>
+                <button class="btn" id="btnGptQuery" style="width:100%">질문 보내기</button>
+                <div class="form-group" style="margin-top:15px;">
+                    <label>응답</label>
+                    <textarea id="gptResponse" readonly style="background:#f0f0f0; min-height:100px;"></textarea>
+                </div>
+                 <button class="btn btn-outline" id="btnApplyGpt" style="width:100%;" disabled>↳ 답변을 기록에 추가</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 결과 팝업: 분류별 기록 미리보기 -->
+    <dialog id="dlgResults">
+        <form method="dialog">
+            <h3 id="dlgResultsTitle">관련 기록</h3>
+            <div id="resultsKpis" class="kpi-grid"></div>
+            <div id="resultsBody" class="content" style="max-height:50vh;overflow:auto;padding:0; margin-top:20px;"></div>
+            <div class="flex" style="justify-content:space-between;margin-top:20px">
+                <div class="small" id="resultsNote">분류와 일치하는 기록을 표시합니다.</div>
+                <div class="flex">
+                    <button class="btn" id="btnApplyTaxoToForm">↳ 이 분류로 빠른 입력 채우기</button>
+                    <button class="btn btn-secondary" value="cancel" style="margin-left:8px">닫기</button>
+                </div>
+            </div>
+        </form>
+    </dialog>
+
+
+    <script>
+    // ====== 유틸리티 함수 ======
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => document.querySelectorAll(sel);
+    const escapeHtml = (str) => String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    const today = () => new Date().toISOString().split('T')[0];
+    const fmtWon = (num) => `₩${parseInt(num || 0).toLocaleString('ko-KR')}`;
+    const cleanArray = (arr) => Array.isArray(arr) ? arr.map(s => s.trim()).filter(Boolean) : [];
+
+    // ====== 지식 자산 분류 (TAXONOMY) ======
+    const TAXONOMY = {
+        'Smart Cordi Service': {
+            text: '개인 맞춤형 보조 서비스 제공',
+            icf: ['d330', 'd360'], ichi: ['VAA.AA.ZZ'], esg: ['S:assistive'], ifrs: ['revenue'],
+            tags: ['product:smart-cordi', 'service']
+        },
+        'Healthy Life': {
+            text: '건강 증진 및 식습관 관리 프로그램',
+            icf: ['d570', 'b530'], ichi: ['DCA.EE.ZZ'], esg: ['S:health'], ifrs: [],
+            tags: ['domain:health', 'program']
+        },
+        'SLFMS': {
+            text: '자립생활 관리 시스템 운영',
+            icf: ['d230', 'd450'], ichi: ['QAA.AA.ZZ'], esg: ['G:management'], ifrs: ['asset'],
+            tags: ['system:slfms', 'platform']
+        },
+        'Financial Support': {
+            text: '금융 자립 지원 및 상담',
+            icf: ['d860'], ichi: ['ZZA.ZZ.ZZ'], esg: ['G:compliance'], ifrs: ['revenue', 'cash:fin'],
+            tags: ['domain:finance', 'support']
+        },
+        'Mobile Check-up': {
+            text: '모바일 기기를 통한 건강 상태 점검 서비스',
+            icf: ['d450', 'd460'], ichi: ['QBX.AA.ZZ'], esg: ['S:safety'], ifrs: [],
+            tags: ['service:mobile', 'health-check']
+        },
+        'Food Info': {
+            text: '영양 정보 및 지속가능 식품 추천',
+            icf: ['b530', 'd550'], ichi: ['DCA.EE.ZZ'], esg: ['E:food', 'S:nutrition'], ifrs: [],
+            tags: ['domain:nutrition', 'information']
+        }
+    };
+
+    // ====== 상태 관리 (State & LocalStorage) ======
+    let S = {
+        project: 'default_project',
+        projects: ['default_project'],
+        data: { records: [] }
+    };
+
+    const S_API = {
+        save: () => {
+            localStorage.setItem(`handloop_${S.project}`, JSON.stringify(S.data));
+            localStorage.setItem('handloop_meta', JSON.stringify({ project: S.project, projects: S.projects }));
+        },
+        load: (projectName) => {
+            const meta = JSON.parse(localStorage.getItem('handloop_meta'));
+            if (meta) {
+                S.project = meta.project;
+                S.projects = meta.projects || ['default_project'];
+            }
+            
+            if (projectName) S.project = projectName;
+
+            const savedData = localStorage.getItem(`handloop_${S.project}`);
+            if (savedData) {
+                S.data = JSON.parse(savedData);
+            } else {
+                S.data = { records: [] };
+                if (S.project === 'default_project' && S.data.records.length === 0) {
+                    S_API.seedData(); // 첫 실행 시 샘플 데이터 추가
+                }
+            }
+            UI_API.renderAll();
+        },
+        newProject: () => {
+            const name = prompt("새 프로젝트 이름을 입력하세요:", `project_${new Date().getTime()}`);
+            if (name && !S.projects.includes(name)) {
+                S.projects.push(name);
+                S.project = name;
+                S.data = { records: [] };
+                S_API.save();
+                UI_API.renderAll();
+            } else if (name) {
+                alert("이미 존재하는 프로젝트 이름입니다.");
+            }
+        },
+        exportJson: () => {
+            const dataStr = JSON.stringify(S.data, null, 2);
+            const blob = new Blob([dataStr], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${S.project}_handloop_export.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        },
+        importJson: (event) => {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    let newRecords = [];
+                    
+                    if (Array.isArray(importedData.records)) {
+                        newRecords = importedData.records;
+                    } else if (Array.isArray(importedData)) {
+                        // Handle case where the file is just an array of records
+                        newRecords = importedData;
+                    } else {
+                        alert('올바른 Handloop JSON 형식이 아닙니다. (records 배열을 찾을 수 없습니다)');
+                        return;
+                    }
+
+                    // --- KEY CHANGE: Merge instead of replace ---
+                    // Generate new unique IDs for imported records to prevent conflicts.
+                    const timestamp = new Date().getTime();
+                    const recordsToAdd = newRecords.map((record, index) => {
+                        return { ...record, id: timestamp + index };
+                    });
+
+                    // Concatenate the new records with the existing ones.
+                    S.data.records = S.data.records.concat(recordsToAdd);
+                    
+                    // After merging, sort the data again by date.
+                    S.data.records.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+                    S_API.save();
+                    UI_API.renderAll();
+                    alert(`${recordsToAdd.length}개의 기록을 성공적으로 추가했습니다.`);
+
+                } catch (err) {
+                    alert('파일을 읽는 중 오류가 발생했습니다.');
+                    console.error(err);
+                } finally {
+                    event.target.value = ''; // Reset file input to allow re-importing the same file
+                }
+            };
+            reader.readAsText(file);
+        },
+        seedData: () => {
+            S.data.records = [
+                { id: 1, date: '2025-08-15', text: 'Smart Cordi Service를 통해 외출 준비 시간 10분 단축.', icf: ['d330'], ichi: ['VAA.AA.ZZ'], qualifier: 1, esg: ['S:assistive'], ifrs: ['revenue'], amount: 50000, tags: ['efficiency', 'service:smart-cordi'] },
+                { id: 2, date: '2025-08-16', text: 'Healthy Life 프로그램의 식단 조언에 따라 점심 식사. 소화가 불편함.', icf: ['d570', 'b530'], ichi: ['DCA.EE.ZZ'], qualifier: 3, esg: ['S:health'], ifrs: [], amount: null, tags: ['meal', 'health-program'] },
+                { id: 3, date: '2025-08-17', text: 'SLFMS 시스템 유지보수 비용 지출.', icf: ['d230'], ichi: ['QAA.AA.ZZ'], qualifier: 0, esg: ['G:management'], ifrs: ['expense'], amount: 200000, tags: ['system:slfms', 'maintenance'] }
+            ];
+        }
+    };
+
+    // ====== UI 렌더링 및 조작 ======
+    const UI_API = {
+        renderAll: () => {
+            UI_API.renderProjectSelector();
+            UI_API.renderMenu();
+            UI_API.renderTaxonomy();
+            UI_API.renderTable();
+            UI_API.renderSummaries();
+            UI_API.clearForm();
+        },
+        renderProjectSelector: () => {
+            const selector = $('#projectSelector');
+            selector.innerHTML = S.projects.map(p => `<option value="${p}" ${p === S.project ? 'selected' : ''}>${p}</option>`).join('');
+        },
+        renderMenu: () => {
+            const grid = $('#menuGrid');
+            grid.innerHTML = Object.keys(TAXONOMY).map(key =>
+                `<div class="tile" data-name="${key}">${key}</div>`
+            ).join('');
+        },
+        renderTaxonomy: () => {
+            const wrap = $('#taxoTable');
+            const chip = s => `<span class="pill">${s}</span>`;
+            wrap.innerHTML = Object.entries(TAXONOMY).map(([k,v]) => `
+                <div class="content" style="border-bottom: 1px solid #eee; padding-bottom:10px; margin-bottom:10px;">
+                    <div class="flex" style="justify-content:space-between">
+                        <div style="font-weight:600">${k}</div>
+                        <div class="flex" style="gap:8px">
+                            <button class="btn btn-sm" onclick="POPUP_API.applyTaxoToForm('${k}')">↳ 빠른 입력</button>
+                            <button class="btn btn-sm btn-outline" onclick="POPUP_API.openResults('${k}')">🔎 관련 기록 보기</button>
+                        </div>
+                    </div>
+                    <div class="small">${v.text || ''}</div>
+                    <div style="margin-top:6px; font-size:12px;">
+                        ICF: ${(v.icf||[]).map(chip).join(' ')}
+                        ICHI: ${(v.ichi||[]).map(chip).join(' ')}
+                        ESG: ${(v.esg||[]).map(chip).join(' ')}
+                        IFRS: ${(v.ifrs||[]).map(chip).join(' ')}
+                        Tags: ${(v.tags||[]).map(chip).join(' ')}
+                    </div>
+                </div>`).join('');
+        },
+        renderTable: () => {
+            const tbody = $('#recordsTable tbody');
+            const records = LOGIC_API.getFilteredRecords();
+            tbody.innerHTML = records.map(r => {
+                const isHigh = (r.qualifier || 0) >= 3;
+                return `
+                <tr class="${isHigh ? 'hl-high' : ''}" data-id="${r.id}">
+                    <td>${r.date || ''}</td>
+                    <td>${escapeHtml(r.text || '')}</td>
+                    <td>${(r.icf || []).join(', ')}</td>
+                    <td>${(r.ichi || []).join(', ')}</td>
+                    <td>${r.qualifier ?? ''}</td>
+                    <td>
+                        ${(r.esg || []).map(t => `<span class="pill">${t}</span>`).join('')}
+                        ${(r.ifrs || []).map(t => `<span class="pill">${t}</span>`).join('')}
+                    </td>
+                    <td>${r.amount != null ? fmtWon(r.amount) : ''}</td>
+                    <td>${(r.tags || []).join(', ')}</td>
+                    <td>
+                        <button class="btn btn-sm btn-outline" onclick="LOGIC_API.editRecord(${r.id})">수정</button>
+                        <button class="btn btn-sm btn-secondary" onclick="LOGIC_API.deleteRecord(${r.id})">삭제</button>
+                    </td>
+                </tr>`;
+            }).join('');
+        },
+        renderSummaries: () => {
+            const records = S.data.records;
+            const sum = (field, prefix) => records.reduce((acc, r) => acc + (r[field] || []).filter(t => t.startsWith(prefix)).length, 0);
+            $('#summaryEsgE').textContent = sum('esg', 'E:');
+            $('#summaryEsgS').textContent = sum('esg', 'S:');
+            $('#summaryEsgG').textContent = sum('esg', 'G:');
+            
+            const sumAmount = (type) => records.reduce((acc, r) => {
+                return (r.ifrs || []).includes(type) ? acc + (Number(r.amount) || 0) : acc;
+            }, 0);
+            $('#summaryIfrsRevenue').textContent = fmtWon(sumAmount('revenue'));
+            $('#summaryIfrsExpense').textContent = fmtWon(sumAmount('expense'));
+        },
+        clearForm: () => {
+            $('#recordForm').reset();
+            $('#recordId').value = '';
+            $('#date').value = today();
+            $('#btnCancelEdit').style.display = 'none';
+        }
+    };
+
+    // ====== 로직 (데이터 처리, 필터링 등) ======
+    const LOGIC_API = {
+        addOrUpdateRecord: (recordData) => {
+            if (recordData.id) { // Update
+                const index = S.data.records.findIndex(r => r.id == recordData.id);
+                if (index > -1) S.data.records[index] = recordData;
+            } else { // Add new
+                recordData.id = new Date().getTime();
+                S.data.records.push(recordData);
+            }
+            S.data.records.sort((a,b) => (b.date || '').localeCompare(a.date || '')); // 날짜 역순 정렬
+            S_API.save();
+            UI_API.renderTable();
+            UI_API.renderSummaries();
+            UI_API.clearForm();
+        },
+        deleteRecord: (id) => {
+            if (confirm('이 기록을 정말 삭제하시겠습니까?')) {
+                S.data.records = S.data.records.filter(r => r.id !== id);
+                S_API.save();
+                UI_API.renderTable();
+                UI_API.renderSummaries();
+            }
+        },
+        editRecord: (id) => {
+            const record = S.data.records.find(r => r.id === id);
+            if (record) {
+                $('#recordId').value = record.id;
+                $('#text').value = record.text || '';
+                $('#icf').value = (record.icf || []).join(', ');
+                $('#ichi').value = (record.ichi || []).join(', ');
+                $('#qualifier').value = record.qualifier;
+                $('#amount').value = record.amount;
+                $('#esg').value = (record.esg || []).join(', ');
+                $('#ifrs').value = (record.ifrs || []).join(', ');
+                $('#date').value = record.date || '';
+                $('#tags').value = (record.tags || []).join(', ');
+                $('#btnCancelEdit').style.display = 'block';
+                $('#recordsCard').scrollIntoView({ behavior: 'smooth' });
+            }
+        },
+        getFilteredRecords: () => {
+            const textFilter = $('#filterText').value.toLowerCase();
+            const dateFilter = $('#filterDate').value;
+            
+            const now = new Date();
+            const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+            const quarterStart = new Date(now.getFullYear(), Math.floor(now.getMonth() / 3) * 3, 1);
+            const yearStart = new Date(now.getFullYear(), 0, 1);
+
+            return S.data.records.filter(r => {
+                const recordDate = new Date(r.date);
+                const dateMatch = (
+                    dateFilter === 'all' ||
+                    (dateFilter === 'month' && recordDate >= monthStart) ||
+                    (dateFilter === 'quarter' && recordDate >= quarterStart) ||
+                    (dateFilter === 'year' && recordDate >= yearStart)
+                );
+
+                const textMatch = !textFilter || Object.values(r).join(' ').toLowerCase().includes(textFilter);
+                
+                return dateMatch && textMatch;
+            });
+        }
+    };
+    
+    // ====== 팝업 관련 로직 ======
+    const POPUP_API = {
+        openResults: (name) => {
+            const taxo = TAXONOMY[name] || {};
+            const items = POPUP_API.filterByTaxonomy(name, taxo);
+
+            const total = items.length;
+            const hi = items.filter(r => (r.qualifier || 0) >= 3).length;
+            const esgCount = items.filter(r => (r.esg || []).length > 0).length;
+            const ifrsCount = items.filter(r => (r.ifrs || []).length > 0).length;
+
+            $('#dlgResultsTitle').textContent = `[${name}] 관련 기록`;
+            $('#resultsKpis').innerHTML = `
+                <div class="kpi-box"><div class="small">총 건수</div><div class="value">${total}</div></div>
+                <div class="kpi-box"><div class="small">고중요(Q≥3)</div><div class="value">${hi}</div></div>
+                <div class="kpi-box"><div class="small">ESG 태그 포함</div><div class="value">${esgCount}</div></div>
+                <div class="kpi-box"><div class="small">IFRS 태그 포함</div><div class="value">${ifrsCount}</div></div>`;
+            
+            const rows = items.map(r => {
+                const hirow = (r.qualifier || 0) >= 3 ? ' class="hl-high"' : '';
+                return `<tr${hirow}>
+                    <td>${r.date||''}</td>
+                    <td>${escapeHtml(r.text||'')}</td>
+                    <td>${(r.icf||[]).join(', ')}</td>
+                    <td>${(r.ichi||[]).join(', ')}</td>
+                    <td>${r.qualifier??''}</td>
+                    <td>${r.amount!=null? fmtWon(r.amount):''}</td>
+                </tr>`;
+            }).join('');
+            
+            $('#resultsBody').innerHTML = `<div class="table-wrap"><table class="table">
+                <thead><tr><th>날짜</th><th>텍스트</th><th>ICF</th><th>ICHI</th><th>Q</th><th>금액</th></tr></thead>
+                <tbody>${rows || '<tr><td colspan="6" class="small" style="text-align:center; padding:20px;">관련 기록이 없습니다.</td></tr>'}</tbody>
+            </table></div>`;
+
+            $('#btnApplyTaxoToForm').onclick = (ev) => {
+                ev.preventDefault();
+                POPUP_API.applyTaxoToForm(name);
+                $('#dlgResults').close();
+            };
+            $('#dlgResults').showModal();
+        },
+        
+        filterByTaxonomy: (name, taxo) => {
+            const keywords = new Set([
+                name.toLowerCase(),
+                ...(taxo.tags || []),
+                ...(taxo.icf || []),
+                ...(taxo.ichi || []),
+                ...(taxo.esg || []),
+                ...(taxo.ifrs || [])
+            ].map(k => k.toLowerCase()));
+
+            return S.data.records.filter(r => {
+                const recordBag = [
+                    (r.text || ''), ...(r.icf || []), ...(r.ichi || []), ...(r.esg || []), ...(r.ifrs || []), ...(r.tags || [])
+                ].join(' ').toLowerCase();
+                for (const key of keywords) {
+                    if (recordBag.includes(key)) return true;
+                }
+                return false;
+            });
+        },
+
+        applyTaxoToForm: (name) => {
+            const t = TAXONOMY[name] || {};
+            $('#text').value = `[${name}] ${t.text || ''}`;
+            $('#icf').value = (t.icf || []).join(', ');
+            $('#ichi').value = (t.ichi || []).join(', ');
+            $('#esg').value = (t.esg || []).join(', ');
+            $('#ifrs').value = (t.ifrs || []).join(', ');
+            $('#tags').value = (t.tags || []).join(', ');
+            $('#recordsCard').scrollIntoView({ behavior: 'smooth' });
+        }
+    };
+    
+    // ====== AI 연동 로직 ======
+    const AI_API = {
+        query: async () => {
+            const url = $('#gptUrl').value.trim();
+            const query = $('#gptQuery').value.trim();
+            if (!url || !query) {
+                alert('MyGPT/웹훅 URL과 질문을 모두 입력해주세요.');
+                return;
+            }
+            localStorage.setItem('handloop_gptUrl', url); // URL 저장
+
+            const btn = $('#btnGptQuery');
+            btn.textContent = '질문 중...';
+            btn.disabled = true;
+            $('#gptResponse').value = '';
+
+            try {
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: query })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const data = await response.json();
+                $('#gptResponse').value = data.answer || JSON.stringify(data);
+                $('#btnApplyGpt').disabled = false;
+            } catch (error) {
+                console.error('Fetch error:', error);
+                $('#gptResponse').value = `요청 실패: ${error.message}\n(CORS 허용/엔드포인트 점검 필요)`;
+                $('#btnApplyGpt').disabled = true;
+            } finally {
+                btn.textContent = '질문 보내기';
+                btn.disabled = false;
+            }
+        },
+        applyResponse: () => {
+            const text = $('#gptResponse').value;
+            const find = (regex) => (text.match(regex) || []).map(s => s.split(/[:\s,]+/).pop().trim()).join(', ');
+            
+            $('#text').value = text.split(/ICF:|ICHI:|Q:|ESG:|IFRS:/)[0].trim();
+            $('#icf').value = find(/ICF:\s*([a-zA-Z0-9, ]+)/gi);
+            $('#ichi').value = find(/ICHI:\s*([a-zA-Z0-9., ]+)/gi);
+            $('#qualifier').value = (text.match(/Q:\s*([0-4])/i) || [])[1] || '';
+            $('#esg').value = find(/ESG:\s*([E|S|G]:[a-zA-Z0-9, ]+)/gi);
+            $('#ifrs').value = find(/IFRS:\s*([a-zA-Z, ]+)/gi);
+            $('#btnApplyGpt').disabled = true;
+        }
+    };
+
+    // ====== 이벤트 리스너 설정 ======
+    document.addEventListener('DOMContentLoaded', () => {
+        S_API.load();
+        
+        // 프로젝트 변경
+        $('#projectSelector').addEventListener('change', (e) => S_API.load(e.target.value));
+        
+        // 기록 폼 제출
+        $('#recordForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const recordData = {
+                id: $('#recordId').value ? parseInt($('#recordId').value) : null,
+                date: $('#date').value || today(),
+                text: $('#text').value,
+                icf: cleanArray($('#icf').value.split(',')),
+                ichi: cleanArray($('#ichi').value.split(',')),
+                qualifier: $('#qualifier').value ? parseInt($('#qualifier').value) : null,
+                amount: $('#amount').value ? parseFloat($('#amount').value) : null,
+                esg: cleanArray($('#esg').value.split(',')),
+                ifrs: cleanArray($('#ifrs').value.split(',')),
+                tags: cleanArray($('#tags').value.split(','))
+            };
+            LOGIC_API.addOrUpdateRecord(recordData);
+        });
+        
+        // 필터링
+        $('#filterText').addEventListener('input', UI_API.renderTable);
+        $('#filterDate').addEventListener('change', UI_API.renderTable);
+
+        // 메뉴(타일) 클릭 -> 팝업
+        $('#menuGrid').addEventListener('click', (e) => {
+            const tile = e.target.closest('.tile');
+            if (tile) {
+                POPUP_API.openResults(tile.dataset.name);
+            }
+        });
+
+        // AI 동반자
+        $('#gptUrl').value = localStorage.getItem('handloop_gptUrl') || '';
+        $('#btnGptQuery').addEventListener('click', AI_API.query);
+        $('#btnApplyGpt').addEventListener('click', AI_API.applyResponse);
+    });
+
+    </script>
+</body>
+</html>
